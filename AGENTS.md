@@ -56,6 +56,16 @@ Do not remove code believed to be unused without asking the developer first.
 - Avoid duplicate IDs, unexpected focus changes, excessive live-region announcements, and unnecessary motion. Respect reduced-motion preferences.
 - Scope plugin CSS to the plugin wrapper and avoid assumptions about the active theme.
 
+### Accessibility Testing Policy
+
+Use WCAG 2.2 Level AA as the engineering target for new or changed interfaces, unless the project specifies another target. Scale testing to the affected behavior; documentation-only changes do not require a browser audit. Follow the accessibility workflow in [SKILL.md](SKILL.md#accessibility-testing-workflow) for UI work and requested accessibility audits.
+
+- Combine automated scans, manual keyboard/visual checks, and actual assistive-technology testing for an accessibility audit. Passing automated checks alone is not evidence of full conformance.
+- Cover affected front-end, block editor, and administrator interfaces, including relevant dynamic states and multiple component instances. Identify whether a failure belongs to the plugin, theme, editorial content, WordPress core, or another plugin before proposing a fix.
+- Verify keyboard access and focus, semantic names and relationships, contrast, 200% text resizing, and reflow at 320 CSS pixels. Test screen-reader announcements and voice operation where relevant and available.
+- Record the page/state, tool and version, browser/OS, method, result, reproduction steps, and applicable WCAG criterion. Distinguish passed, failed, not applicable, and not tested; explain missing coverage and rerun affected checks after fixes.
+- Do not describe DOM inspection as screen-reader testing, color-vision simulation as proof of accessibility, or a clean scanner report as WCAG, Section 508, or ADA certification. Report technical findings within the tested scope; legal applicability is a separate question.
+
 ## Data, Lifecycle, and Uninstall
 
 - Prefer posts, taxonomies, metadata, options, and transients over custom tables when they fit the data model.
@@ -110,3 +120,6 @@ Use official WordPress documentation for API behavior and compatibility question
 - Block metadata: <https://developer.wordpress.org/block-editor/reference-guides/block-api/block-metadata/>
 - Interactivity API: <https://developer.wordpress.org/block-editor/reference-guides/packages/packages-interactivity/>
 - Nonces and authorization: <https://developer.wordpress.org/apis/security/nonces/>
+- Accessibility testing workflow: [SKILL.md](SKILL.md#accessibility-testing-workflow)
+- WCAG 2.2 criteria and techniques: <https://www.w3.org/WAI/WCAG22/quickref/>
+- WAI preliminary accessibility checks: <https://www.w3.org/WAI/test-evaluate/preliminary/>

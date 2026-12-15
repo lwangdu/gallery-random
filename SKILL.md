@@ -43,6 +43,40 @@ Treat block.json and source files as authoritative. Preserve block names, attrib
 
 Use semantic HTML, logical headings, accessible names, visible focus, keyboard operation, adequate contrast, responsive layouts, and reduced-motion support. Handle loading, empty, error, retry, and completed states. Prevent duplicate IDs, stale asynchronous responses, excessive announcements, and unexpected focus moves. Scope plugin CSS to its wrapper and avoid theme-specific assumptions.
 
+## Accessibility Testing Workflow
+
+Apply this workflow to affected UI behavior and requested accessibility audits, using the target and reporting policy in [AGENTS.md](AGENTS.md#accessibility-testing-policy). A focused UI fix needs relevant checks; a comprehensive audit needs broader coverage. Do not treat this checklist as a complete WCAG evaluation.
+
+### Establish scope and automated coverage
+
+Identify the active plugin copy, WordPress version, theme, page URLs, user roles, and affected front-end/editor/admin screens. Include relevant loading, empty, error, success, expanded, and collapsed states, plus repeated component instances. Use existing tooling such as axe-core or Pa11y; note its ruleset and WCAG coverage. Run scans after dynamic content settles and after opening affected controls. Review findings manually rather than blindly applying suggested ARIA. PHP lint, WordPress Coding Standards, and Plugin Check do not replace rendered accessibility checks.
+
+### Manual keyboard and visual checks
+
+- Navigate forward and backward with Tab and Shift+Tab. Use Enter, Space, arrow keys, and Escape according to the control's native behavior or documented widget pattern. Verify logical order, activation, no keyboard traps, and appropriate focus restoration when dismissing overlays. Do not require arrow-key behavior on ordinary links or buttons.
+- Check visible focus throughout the interaction and ensure sticky content or overlays do not hide the focused control. Test the site's skip link from the beginning of the page: it should be discoverable early, visible on focus, and move navigation to main content. Report theme-owned failures separately; do not insert duplicate page landmarks or skip links into each plugin instance.
+- Measure text contrast: at least 4.5:1 for ordinary text and 3:1 for large text (at least 18pt regular or 14pt bold). Check relevant UI boundaries, state indicators, and graphical information against the 3:1 non-text contrast requirement, accounting for WCAG exceptions. Include hover/focus states, custom colors, and image backgrounds.
+- Test text enlargement to 200% without loss of content or functionality. Separately test reflow at 320 CSS pixels, equivalent to a 1280px-wide viewport at 400% browser zoom. Ordinary vertical content should not require horizontal scrolling; document legitimate two-dimensional exceptions such as maps or data tables. Record actual zoom and viewport settings rather than treating a mobile screenshot as every zoom test.
+- Check pointer targets against WCAG 2.2's 24 by 24 CSS pixel minimum or its spacing/other exceptions. Verify meaning is not conveyed only by color; color-vision simulations are supplementary. Check reduced-motion and forced-colors behavior when affected.
+
+### Content and code checks
+
+- Give meaningful images contextual alternatives; preserve `alt=""` for decorative images. Do not automatically substitute a filename or nearby heading for intentionally empty alt text. Icon-only controls still need an accessible name.
+- Prefer native controls and visible, explicitly associated form labels. Use ARIA naming when necessary, retaining the visible label in the accessible name for voice operation. Associate instructions and errors with their fields; check required/invalid states and understandable recovery guidance.
+- Use headings that reflect the document structure, not visual size. Review skipped levels in context and preserve the containing page's hierarchy rather than forcing an H1 in every plugin. Verify unique IDs and valid label, description, and control references across multiple instances.
+- Prefer descriptive link text that works independently. For WCAG AA, evaluate purpose using the link and its programmatically determined context; vague wording is not automatically a failure if adequate context exists.
+- For supplied audio/video, check applicable synchronized captions, audio-only transcripts, and audio description requirements. A still-image caption or a video transcript alone does not replace synchronized video captions.
+
+### Assistive technology and regression checks
+
+Use an available screen-reader/browser pairing appropriate to the audience, such as VoiceOver with Safari or NVDA with Firefox/Chrome; add JAWS, mobile VoiceOver, or TalkBack coverage when needed. Navigate by headings, landmarks, links, and controls. Verify names, roles, expanded/checked states, focus movement, form errors, and dynamic announcements without duplicate or excessive speech. Accessibility-tree inspection is useful evidence but is not a substitute for listening to a screen reader.
+
+For changed control names or complex interactions, test available OS voice control or Dragon using visible labels, including ambiguous duplicate names. If tools, devices, or access are unavailable, report the exact untested combinations and provide steps for human verification rather than claiming they passed.
+
+For caption disclosures, verify opening and closing by keyboard, correct expanded state and label, no unexpected focus movement, and independent behavior when several galleries share an image. Check that content without a caption has no inert caption control. Inspect useful fallback content with JavaScript unavailable when relevant.
+
+Report each finding with location/state, reproduction steps, expected/actual behavior, affected users, severity, and applicable criterion. Record versions and test methods, separating automated, manual, assistive-technology, and unperformed checks. Rerun the failing scenario and related regressions after a fix. Do not infer whole-site conformance or legal compliance from a plugin test.
+
 ## Validation
 
 Run actual repository commands relevant to the change:
@@ -72,3 +106,9 @@ Ask before changing minimum WordPress/PHP requirements, public REST responses, b
 - Block metadata: <https://developer.wordpress.org/block-editor/reference-guides/block-api/block-metadata/>
 - Interactivity API: <https://developer.wordpress.org/block-editor/reference-guides/packages/packages-interactivity/>
 - Nonces and authorization: <https://developer.wordpress.org/apis/security/nonces/>
+- WAI preliminary checks: <https://www.w3.org/WAI/test-evaluate/preliminary/>
+- WCAG 2.2 quick reference: <https://www.w3.org/WAI/WCAG22/quickref/>
+- Reflow and exceptions: <https://www.w3.org/WAI/WCAG22/Understanding/reflow.html>
+- Text contrast and large-text definitions: <https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html>
+- Target size and exceptions: <https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html>
+- Link purpose in context: <https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html>
