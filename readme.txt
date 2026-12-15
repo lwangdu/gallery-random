@@ -2,9 +2,10 @@
 Contributors: Lobsang Wangdu
 Tags: gallery, random gallery, images
 Requires at least: 6.0
-Tested up to: 6.8
-Stable tag: 1.0.25
+Tested up to: 7.2
+Stable tag: 1.0.26
 License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Displays one randomized full-width hero image with title, description, buttons, and a hidden caption opened from an info icon.
 
@@ -40,14 +41,22 @@ The same page controls the text area background, title color, description color,
 == Captions ==
 Captions use the featured image's standard WordPress Media Library Caption field and remain hidden until the info button is activated. No caption means no info button. There is no shared caption default or custom caption meta box. Old custom captions remain stored but are no longer displayed: copy any you want to keep into the appropriate image's Media Library Caption field. Shared images use the same caption wherever selected.
 
+== Privacy ==
+The gallery displays without cookies. With Privacy Policy & Terms of Use enabled and Functional consent granted, it remembers the last displayed gallery item ID for one day to avoid immediate repeats. Add gallery_rendom_last_item as Functional in the cookie inventory for automatic removal on withdrawal.
+
 == Caching ==
+Caption JavaScript loads only when a displayed gallery has a caption. Random selection reuses the normalized cached IDs without extra normalization and reindexing copies. The original responsive image behavior is preserved for tall hero crops.
+
 The shortcode defines DONOTCACHEPAGE during render and stores the published Gallery Random item ID list in a transient that is cleared when items are saved, trashed, untrashed, or deleted. Some full-page cache plugins decide whether to cache before shortcode rendering, so pages that use Gallery Random may still need to be excluded manually in the active cache plugin.
 
 == Uninstall ==
 Deleting the plugin removes its color settings, content defaults, and transient cache. Gallery Random Item posts and Media Library captions are left in place because they are editorial content.
 
 == Changelog ==
-= Unreleased =
+= 1.0.26 =
+* Validate gallery labels, links, focal positions and consent input. Declare the existing GPL license in the plugin header.
+* Require Functional consent to remember the previous gallery selection.
+* Skip caption JavaScript for captionless galleries and reduce array copying during random selection.
 * Improve block editor compatibility with current preview exports, proper block wrappers, and editable legacy blocks.
 * Use unique accessibility IDs for each gallery instance.
 * Apply the configured title color in the gallery stylesheet.

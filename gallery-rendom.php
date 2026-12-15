@@ -2,8 +2,11 @@
 /**
  * Plugin Name: Gallery Random
  * Description: Displays one randomized hero gallery image with title, description, buttons, and click-to-view captions.
- * Version: 1.0.25
+ * Version: 1.0.26
  * Author: Lobsang Wangdu
+ * License: GPL-2.0-or-later
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
+ * Requires at least: 6.0
  * Text Domain: gallery-random
  *
  * @package GalleryRandom
@@ -13,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'GALLERY_RENDOM_VERSION', '1.0.25' );
+define( 'GALLERY_RENDOM_VERSION', '1.0.26' );
 define( 'GALLERY_RENDOM_LAST_COOKIE', 'gallery_rendom_last_item' );
 define( 'GALLERY_RENDOM_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'GALLERY_RENDOM_DEFAULT_CONTENT_BACKGROUND', '#f6f4ef' );
@@ -199,11 +202,11 @@ function gallery_rendom_save_meta( $post_id ) {
 	}
 
 	$fields            = array(
-		'_gallery_rendom_primary_label'   => array( 'gallery_rendom_primary_label', 'sanitize_text_field' ),
-		'_gallery_rendom_primary_url'     => array( 'gallery_rendom_primary_url', 'esc_url_raw' ),
-		'_gallery_rendom_secondary_label' => array( 'gallery_rendom_secondary_label', 'sanitize_text_field' ),
-		'_gallery_rendom_secondary_url'   => array( 'gallery_rendom_secondary_url', 'esc_url_raw' ),
-		'_gallery_rendom_image_position'  => array( 'gallery_rendom_image_position', 'gallery_rendom_sanitize_optional_position' ),
+		'gallery_rendom_primary_label',
+		'gallery_rendom_primary_url',
+		'gallery_rendom_secondary_label',
+		'gallery_rendom_secondary_url',
+		'gallery_rendom_image_position',
 	);
 	$use_default_title = isset( $_POST['gallery_rendom_use_default_title'] ) ? '1' : '';
 	if ( '' === $use_default_title ) {
@@ -212,10 +215,22 @@ function gallery_rendom_save_meta( $post_id ) {
 		update_post_meta( $post_id, '_gallery_rendom_use_default_title', $use_default_title );
 	}
 
-	foreach ( $fields as $meta_key => $field ) {
-		$field_name = $field[0];
-		$callback   = $field[1];
-		$value      = isset( $_POST[ $field_name ] ) ? call_user_func( $callback, wp_unslash( $_POST[ $field_name ] ) ) : '';
+	foreach ( $fields as $field_name ) {
+		$meta_key = '_' . $field_name;
+		$value    = '';
+		if ( isset( $_POST[ $field_name ] ) ) {
+			if ( ! is_string( $_POST[ $field_name ] ) ) {
+				continue;
+			}
+			if ( in_array( $field_name, array( 'gallery_rendom_primary_url', 'gallery_rendom_secondary_url' ), true ) ) {
+				$value = esc_url_raw( wp_unslash( $_POST[ $field_name ] ) );
+			} else {
+				$value = sanitize_text_field( wp_unslash( $_POST[ $field_name ] ) );
+				if ( 'gallery_rendom_image_position' === $field_name ) {
+					$value = gallery_rendom_sanitize_optional_position( $value );
+				}
+			}
+		}
 
 		if ( '' === $value ) {
 			delete_post_meta( $post_id, $meta_key );
@@ -712,38 +727,67 @@ function gallery_rendom_get_random_item_id() {
 		return 0;
 	}
 
-	$last_item_id = isset( $_COOKIE[ GALLERY_RENDOM_LAST_COOKIE ] ) ? absint( wp_unslash( $_COOKIE[ GALLERY_RENDOM_LAST_COOKIE ] ) ) : 0;
-	$choices      = array_values( array_diff( array_map( 'absint', $item_ids ), array( $last_item_id ) ) );
+	$last_item_id = gallery_rendom_has_functional_consent() && isset( $_COOKIE[ GALLERY_RENDOM_LAST_COOKIE ] ) ? absint( wp_unslash( $_COOKIE[ GALLERY_RENDOM_LAST_COOKIE ] ) ) : 0;
+	// Cached IDs are already normalized; array_rand() also accepts non-sequential keys.
+	$choices = array_diff( $item_ids, array( $last_item_id ) );
 
 	if ( ! $choices ) {
-		$choices = array_map( 'absint', $item_ids );
+		$choices = $item_ids;
 	}
 
-	return $choices[ array_rand( $choices ) ];
+	return absint( $choices[ array_rand( $choices ) ] );
 }
 
 /**
- * Store the item that was rendered so the next page load can avoid repeating it.
+ * Only use the previous selection for a current, explicit Functional choice.
+ *
+ * @return bool
+ */
+function gallery_rendom_has_functional_consent() {
+	if ( ! class_exists( 'PPTU_Frontend' ) || ! isset( $_COOKIE['pptu_consent'] ) || ! is_string( $_COOKIE['pptu_consent'] ) ) {
+		return false;
+	}
+
+	$settings = PPTU_Frontend::get_settings();
+	$gpc      = isset( $_SERVER['HTTP_SEC_GPC'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_SEC_GPC'] ) ) : '';
+	if ( empty( $settings['enabled'] ) || ( ! empty( $settings['respect_gpc'] ) && '1' === $gpc ) ) {
+		return false;
+	}
+
+	// PHP has already URL-decoded the cookie. Validate the JSON fields individually.
+	$json = sanitize_text_field( wp_unslash( $_COOKIE['pptu_consent'] ) );
+	if ( wp_slash( $json ) !== $_COOKIE['pptu_consent'] ) {
+		return false;
+	}
+	$choice = json_decode( $json, true );
+	if ( ( $choice['policy'] ?? null ) !== (string) $settings['policy_version'] ) {
+		return false;
+	}
+	foreach ( array( 'functional', 'analytics', 'marketing' ) as $category ) {
+		if ( ! is_bool( $choice['categories'][ $category ] ?? null ) ) {
+			return false;
+		}
+	}
+
+	return $choice['categories']['functional'];
+}
+
+/**
+ * Let the browser remember the displayed item only after Functional consent.
  *
  * @param int $item_id Rendered gallery item ID.
  */
 function gallery_rendom_remember_rendered_item( $item_id ) {
-	if ( headers_sent() || ! $item_id ) {
+	if ( ! $item_id || ! function_exists( 'pptu_register_consent_script' ) || ! class_exists( 'PPTU_Frontend' ) ) {
 		return;
 	}
 
-	setcookie(
-		GALLERY_RENDOM_LAST_COOKIE,
-		(string) absint( $item_id ),
-		array(
-			'expires'  => time() + DAY_IN_SECONDS,
-			'path'     => defined( 'COOKIEPATH' ) && COOKIEPATH ? COOKIEPATH : '/',
-			'domain'   => defined( 'COOKIE_DOMAIN' ) ? COOKIE_DOMAIN : '',
-			'secure'   => is_ssl(),
-			'httponly' => false,
-			'samesite' => 'Lax',
-		)
-	);
+	$settings = PPTU_Frontend::get_settings();
+	if ( empty( $settings['enabled'] ) || ! pptu_register_consent_script( 'gallery-random-memory', 'functional' ) ) {
+		return;
+	}
+
+	wp_enqueue_script( 'gallery-random-memory', GALLERY_RENDOM_PLUGIN_URL . 'assets/gallery-random-memory.js', array(), GALLERY_RENDOM_VERSION, true );
 }
 
 /**
@@ -772,10 +816,8 @@ function gallery_rendom_render_shortcode( $atts ) {
 
 	if ( ! defined( 'DONOTCACHEPAGE' ) ) {
 		// Some full-page caches decide before shortcodes run; exclude pages manually if this is too late.
-		define( 'DONOTCACHEPAGE', true );
+		define( 'DONOTCACHEPAGE', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- Shared page-cache opt-out requires this exact constant.
 	}
-
-	gallery_rendom_remember_rendered_item( $selected_item_id );
 
 	$query = new WP_Query(
 		array(
@@ -792,12 +834,12 @@ function gallery_rendom_render_shortcode( $atts ) {
 		return '';
 	}
 
+	gallery_rendom_remember_rendered_item( $selected_item_id );
 	wp_enqueue_style( 'gallery-random' );
-	gallery_rendom_enqueue_frontend_behavior();
 
 	ob_start();
 	?>
-	<div class="gallery-rendom gallery-rendom--hero">
+	<div class="gallery-rendom gallery-rendom--hero" data-gallery-item="<?php echo esc_attr( $selected_item_id ); ?>">
 		<?php
 		while ( $query->have_posts() ) :
 			$query->the_post();
@@ -838,13 +880,21 @@ function gallery_rendom_render_shortcode( $atts ) {
 				$describedby[] = $description_id;
 			}
 
+			if ( $caption ) {
+				gallery_rendom_enqueue_frontend_behavior();
+			}
+
 			$context = array(
 				'isCaptionOpen'   => false,
 				'showCaptionText' => __( 'Show image caption', 'gallery-random' ),
 				'hideCaptionText' => __( 'Hide image caption', 'gallery-random' ),
 			);
 			?>
-			<article class="gallery-rendom__item" style="<?php echo esc_attr( $style ); ?>" data-wp-interactive="galleryRandom" data-wp-context="<?php echo esc_attr( wp_json_encode( $context ) ); ?>" data-wp-on-document--keydown="actions.closeCaptionOnEscape"<?php echo '' !== $title ? ' aria-labelledby="' . esc_attr( $title_id ) . '"' : ''; ?><?php echo $describedby ? ' aria-describedby="' . esc_attr( implode( ' ', $describedby ) ) . '"' : ''; ?>>
+			<article class="gallery-rendom__item" style="<?php echo esc_attr( $style ); ?>"
+			<?php
+			if ( $caption ) :
+				?>
+				data-wp-interactive="galleryRandom" data-wp-context="<?php echo esc_attr( wp_json_encode( $context ) ); ?>" data-wp-on-document--keydown="actions.closeCaptionOnEscape"<?php endif; ?><?php echo '' !== $title ? ' aria-labelledby="' . esc_attr( $title_id ) . '"' : ''; ?><?php echo $describedby ? ' aria-describedby="' . esc_attr( implode( ' ', $describedby ) ) . '"' : ''; ?>>
 				<div class="gallery-rendom__media">
 					<?php
 					if ( has_post_thumbnail() ) {

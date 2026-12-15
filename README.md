@@ -1,4 +1,4 @@
-# Gallery Random
+# Gallery Random 1.0.26
 
 Displays a random hero from published `gallery_rendom_item` posts. Use the Gallery Random block or `[gallery_random]`. Legacy block and shortcode names remain supported.
 
@@ -14,12 +14,16 @@ Run the standalone checks:
 
 ```sh
 php tests/content-defaults.php
+php tests/content-defaults.php --modules
 node tests/block-registration.js
 php -l gallery-rendom.php
+node --check assets/gallery-random-memory.js
 node --check assets/gallery-random-block.js
 git diff --check
 ```
 
 These isolated tests do not replace WordPress or browser testing. Use WordPress Coding Standards when available. Package the root runtime PHP files, `readme.txt`, and `assets/`; exclude tests, agent guidance, Git metadata, and development files.
 
-Settings use prefixed WordPress options; the published item list uses the `gallery_rendom_item_ids` transient. Color-reset notices use short-lived per-user transients. A one-day `gallery_rendom_last_item` cookie avoids the previous selection when headers permit it. No external service is used. Uninstall removes settings and the item-ID transient while retaining editorial posts and Media Library captions.
+Caption behavior and Interactivity API directives are only enabled for instances with a caption; both script-module and legacy script paths are covered by the tests. The shared WordPress runtime may still load if another block needs it. Random selection reuses the normalized cached IDs and allows sparse array keys after excluding the previous item, avoiding unnecessary normalization and reindexing copies. WordPress's existing responsive image output is preserved for tall hero crops.
+
+Settings use prefixed WordPress options; the published item list uses the `gallery_rendom_item_ids` transient. Color-reset notices use short-lived per-user transients. With Privacy Policy & Terms of Use enabled, the Functional script writes gallery_rendom_last_item for one day. Register that exact cookie as Functional for withdrawal cleanup. PHP ignores the previous ID without current Functional consent or when respected Sec-GPC is active. Without the integration the gallery remains random and creates no cookie. No external service is used. Uninstall removes settings and the item-ID transient while retaining editorial posts and Media Library captions.
