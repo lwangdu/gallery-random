@@ -3,7 +3,7 @@ Contributors: Lobsang Wangdu
 Tags: gallery, random gallery, images
 Requires at least: 6.0
 Tested up to: 7.2
-Stable tag: 1.0.26
+Stable tag: 1.0.27
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -15,7 +15,7 @@ Displays one randomized full-width hero image with title, description, buttons, 
 3. Add a Gallery Random Item for each image.
 4. Set the image as the Featured Image.
 5. Set shared content under Settings > Gallery Random. Leave item fields blank to inherit, or enter per-image overrides. On an item, select Use the default gallery title for this item when its WordPress post title should be ignored. Edit the featured image's Caption in the WordPress Media Library.
-6. Add this shortcode to a page or post. Each page load displays one random published gallery item:
+6. Add this shortcode to a page or post. Each page load displays one random published gallery item without a password. Blocks and shortcodes skip password-protected items for all visitors, including editors. If no eligible items exist, the gallery displays nothing.
 
 [gallery_random]
 
@@ -53,6 +53,15 @@ The shortcode defines DONOTCACHEPAGE during render and stores the published Gall
 Deleting the plugin removes its color settings, content defaults, and transient cache. Gallery Random Item posts and Media Library captions are left in place because they are editorial content.
 
 == Changelog ==
+= 1.0.27 =
+* Keep the hero full width in constrained WordPress block layouts.
+* Show more of the top and bottom of landscape photos on wide desktop screens by scaling the hero height with the image width.
+* Fix caption controls on older WordPress versions, use translated labels, preserve the surrounding post in custom loops, and apply custom block classes.
+* Preserve Media Library alt text, align caption reading order with the mobile layout, associate color instructions with their fields, and keep gallery keyboard focus visible alongside the privacy banner.
+* Describe meaningful images in the Media Library Alt Text field. Leave it empty for decorative images. Review the destination of each gallery button under Settings > Gallery Random.
+* Fit narrow screens, scale the heading, and enlarge the caption button. On screens up to 900px wide, captions expand below the image.
+* Exclude password-protected items from blocks and shortcodes, including previously cached selections. Clear any full-page or CDN caches after upgrading to discard previously rendered pages.
+
 = 1.0.26 =
 * Validate gallery labels, links, focal positions and consent input. Declare the existing GPL license in the plugin header.
 * Require Functional consent to remember the previous gallery selection.

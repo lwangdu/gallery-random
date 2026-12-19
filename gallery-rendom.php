@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Gallery Random
  * Description: Displays one randomized hero gallery image with title, description, buttons, and click-to-view captions.
- * Version: 1.0.26
+ * Version: 1.0.27
  * Author: Lobsang Wangdu
  * License: GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'GALLERY_RENDOM_VERSION', '1.0.26' );
+define( 'GALLERY_RENDOM_VERSION', '1.0.27' );
 define( 'GALLERY_RENDOM_LAST_COOKIE', 'gallery_rendom_last_item' );
 define( 'GALLERY_RENDOM_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'GALLERY_RENDOM_DEFAULT_CONTENT_BACKGROUND', '#f6f4ef' );
@@ -71,6 +71,8 @@ function gallery_rendom_register_block() {
 		GALLERY_RENDOM_VERSION,
 		true
 	);
+
+	wp_set_script_translations( 'gallery-random-block', 'gallery-random' );
 
 	register_block_type(
 		'gallery-random/random-hero',
@@ -132,7 +134,7 @@ function gallery_rendom_render_meta_box( $post ) {
 	$secondary_url      = get_post_meta( $post->ID, '_gallery_rendom_secondary_url', true );
 	$image_position     = get_post_meta( $post->ID, '_gallery_rendom_image_position', true );
 	$use_default_title  = '1' === get_post_meta( $post->ID, '_gallery_rendom_use_default_title', true );
-	$featured_image_tip = __( 'Choose a Featured Image and edit its caption in the Media Library. Leave description and button fields blank to use Settings > Gallery Random defaults. The excerpt takes priority over editor content for the description.', 'gallery-random' );
+	$featured_image_tip = __( 'Set the Featured Image caption and alternative text in the Media Library. Describe meaningful images and leave alternative text empty for decorative images. Leave description and button fields blank to use Settings > Gallery Random defaults. The excerpt takes priority over editor content for the description.', 'gallery-random' );
 	?>
 	<p><?php echo esc_html( $featured_image_tip ); ?></p>
 	<p>
@@ -346,14 +348,15 @@ function gallery_rendom_render_settings_page() {
 			<?php settings_fields( 'gallery_rendom_settings' ); ?>
 			<?php gallery_rendom_render_content_defaults(); ?>
 			<h2><?php esc_html_e( 'Colors', 'gallery-random' ); ?></h2>
+			<p id="gallery-rendom-color-format"><?php esc_html_e( 'Enter six hexadecimal digits for each color, with or without # (for example, #004a89).', 'gallery-random' ); ?></p>
 			<table class="form-table" role="presentation">
 				<tr>
 					<th scope="row">
 						<label for="gallery_rendom_content_background"><?php esc_html_e( 'Text Area Background Color', 'gallery-random' ); ?></label>
 					</th>
 					<td>
-						<input class="regular-text" id="gallery_rendom_content_background" name="gallery_rendom_content_background" type="text" value="<?php echo esc_attr( $content_background ); ?>" pattern="^#?[0-9a-fA-F]{6}$" placeholder="#f6f4ef">
-						<p class="description"><?php esc_html_e( 'Enter a 6-digit hex color, for example #004a89 or 004a89. This controls the right-side title, description, and button area background.', 'gallery-random' ); ?></p>
+						<input class="regular-text" id="gallery_rendom_content_background" name="gallery_rendom_content_background" type="text" value="<?php echo esc_attr( $content_background ); ?>" aria-describedby="gallery-rendom-color-format gallery_rendom_content_background-help" pattern="^#?[0-9a-fA-F]{6}$" placeholder="#f6f4ef">
+						<p id="gallery_rendom_content_background-help" class="description"><?php esc_html_e( 'This controls the right-side title, description, and button area background.', 'gallery-random' ); ?></p>
 					</td>
 				</tr>
 				<tr>
@@ -361,8 +364,8 @@ function gallery_rendom_render_settings_page() {
 						<label for="gallery_rendom_title_color"><?php esc_html_e( 'Title Text Color', 'gallery-random' ); ?></label>
 					</th>
 					<td>
-						<input class="regular-text" id="gallery_rendom_title_color" name="gallery_rendom_title_color" type="text" value="<?php echo esc_attr( $text_colors['title'] ); ?>" pattern="^#?[0-9a-fA-F]{6}$" placeholder="#1f1f1f">
-						<p class="description"><?php esc_html_e( 'Title color for the text area.', 'gallery-random' ); ?></p>
+						<input class="regular-text" id="gallery_rendom_title_color" name="gallery_rendom_title_color" type="text" value="<?php echo esc_attr( $text_colors['title'] ); ?>" aria-describedby="gallery-rendom-color-format gallery_rendom_title_color-help" pattern="^#?[0-9a-fA-F]{6}$" placeholder="#1f1f1f">
+						<p id="gallery_rendom_title_color-help" class="description"><?php esc_html_e( 'Title color for the text area.', 'gallery-random' ); ?></p>
 					</td>
 				</tr>
 				<tr>
@@ -370,8 +373,8 @@ function gallery_rendom_render_settings_page() {
 						<label for="gallery_rendom_description_color"><?php esc_html_e( 'Description Text Color', 'gallery-random' ); ?></label>
 					</th>
 					<td>
-						<input class="regular-text" id="gallery_rendom_description_color" name="gallery_rendom_description_color" type="text" value="<?php echo esc_attr( $text_colors['description'] ); ?>" pattern="^#?[0-9a-fA-F]{6}$" placeholder="#3f3f3f">
-						<p class="description"><?php esc_html_e( 'Description color for the text area.', 'gallery-random' ); ?></p>
+						<input class="regular-text" id="gallery_rendom_description_color" name="gallery_rendom_description_color" type="text" value="<?php echo esc_attr( $text_colors['description'] ); ?>" aria-describedby="gallery-rendom-color-format gallery_rendom_description_color-help" pattern="^#?[0-9a-fA-F]{6}$" placeholder="#3f3f3f">
+						<p id="gallery_rendom_description_color-help" class="description"><?php esc_html_e( 'Description color for the text area.', 'gallery-random' ); ?></p>
 					</td>
 				</tr>
 				<tr>
@@ -379,8 +382,8 @@ function gallery_rendom_render_settings_page() {
 						<label for="gallery_rendom_button_background"><?php esc_html_e( 'Button Background Color', 'gallery-random' ); ?></label>
 					</th>
 					<td>
-						<input class="regular-text" id="gallery_rendom_button_background" name="gallery_rendom_button_background" type="text" value="<?php echo esc_attr( $button_colors['background'] ); ?>" pattern="^#?[0-9a-fA-F]{6}$" placeholder="#004a89">
-						<p class="description"><?php esc_html_e( 'Primary button background and secondary button border/text color.', 'gallery-random' ); ?></p>
+						<input class="regular-text" id="gallery_rendom_button_background" name="gallery_rendom_button_background" type="text" value="<?php echo esc_attr( $button_colors['background'] ); ?>" aria-describedby="gallery-rendom-color-format gallery_rendom_button_background-help" pattern="^#?[0-9a-fA-F]{6}$" placeholder="#004a89">
+						<p id="gallery_rendom_button_background-help" class="description"><?php esc_html_e( 'Primary button background and secondary button border/text color.', 'gallery-random' ); ?></p>
 					</td>
 				</tr>
 				<tr>
@@ -388,8 +391,8 @@ function gallery_rendom_render_settings_page() {
 						<label for="gallery_rendom_button_text"><?php esc_html_e( 'Button Text Color', 'gallery-random' ); ?></label>
 					</th>
 					<td>
-						<input class="regular-text" id="gallery_rendom_button_text" name="gallery_rendom_button_text" type="text" value="<?php echo esc_attr( $button_colors['text'] ); ?>" pattern="^#?[0-9a-fA-F]{6}$" placeholder="#ffffff">
-						<p class="description"><?php esc_html_e( 'Primary button text color.', 'gallery-random' ); ?></p>
+						<input class="regular-text" id="gallery_rendom_button_text" name="gallery_rendom_button_text" type="text" value="<?php echo esc_attr( $button_colors['text'] ); ?>" aria-describedby="gallery-rendom-color-format gallery_rendom_button_text-help" pattern="^#?[0-9a-fA-F]{6}$" placeholder="#ffffff">
+						<p id="gallery_rendom_button_text-help" class="description"><?php esc_html_e( 'Primary button text color.', 'gallery-random' ); ?></p>
 					</td>
 				</tr>
 				<tr>
@@ -397,8 +400,8 @@ function gallery_rendom_render_settings_page() {
 						<label for="gallery_rendom_button_hover_background"><?php esc_html_e( 'Button Hover Background Color', 'gallery-random' ); ?></label>
 					</th>
 					<td>
-						<input class="regular-text" id="gallery_rendom_button_hover_background" name="gallery_rendom_button_hover_background" type="text" value="<?php echo esc_attr( $button_colors['hover_background'] ); ?>" pattern="^#?[0-9a-fA-F]{6}$" placeholder="#003764">
-						<p class="description"><?php esc_html_e( 'Primary button hover background and secondary button hover background.', 'gallery-random' ); ?></p>
+						<input class="regular-text" id="gallery_rendom_button_hover_background" name="gallery_rendom_button_hover_background" type="text" value="<?php echo esc_attr( $button_colors['hover_background'] ); ?>" aria-describedby="gallery-rendom-color-format gallery_rendom_button_hover_background-help" pattern="^#?[0-9a-fA-F]{6}$" placeholder="#003764">
+						<p id="gallery_rendom_button_hover_background-help" class="description"><?php esc_html_e( 'Primary button hover background and secondary button hover background.', 'gallery-random' ); ?></p>
 					</td>
 				</tr>
 				<tr>
@@ -406,8 +409,8 @@ function gallery_rendom_render_settings_page() {
 						<label for="gallery_rendom_button_hover_text"><?php esc_html_e( 'Button Hover Text Color', 'gallery-random' ); ?></label>
 					</th>
 					<td>
-						<input class="regular-text" id="gallery_rendom_button_hover_text" name="gallery_rendom_button_hover_text" type="text" value="<?php echo esc_attr( $button_colors['hover_text'] ); ?>" pattern="^#?[0-9a-fA-F]{6}$" placeholder="#ffffff">
-						<p class="description"><?php esc_html_e( 'Button text color on hover and focus.', 'gallery-random' ); ?></p>
+						<input class="regular-text" id="gallery_rendom_button_hover_text" name="gallery_rendom_button_hover_text" type="text" value="<?php echo esc_attr( $button_colors['hover_text'] ); ?>" aria-describedby="gallery-rendom-color-format gallery_rendom_button_hover_text-help" pattern="^#?[0-9a-fA-F]{6}$" placeholder="#ffffff">
+						<p id="gallery_rendom_button_hover_text-help" class="description"><?php esc_html_e( 'Button text color on hover and focus.', 'gallery-random' ); ?></p>
 					</td>
 				</tr>
 			</table>
@@ -653,6 +656,17 @@ function gallery_rendom_render_content_defaults() {
 }
 
 /**
+ * The caption module imports withSyncEvent, available since WordPress 6.8.
+ *
+ * @return bool
+ */
+function gallery_rendom_supports_caption_module() {
+	return function_exists( 'wp_register_script_module' )
+		&& function_exists( 'wp_enqueue_script_module' )
+		&& version_compare( get_bloginfo( 'version' ), '6.8', '>=' );
+}
+
+/**
  * Register front-end assets.
  */
 function gallery_rendom_register_assets() {
@@ -663,31 +677,38 @@ function gallery_rendom_register_assets() {
 		GALLERY_RENDOM_VERSION
 	);
 
-	if ( function_exists( 'wp_register_script_module' ) ) {
+	if ( gallery_rendom_supports_caption_module() ) {
 		wp_register_script_module(
 			'gallery-random/view',
 			GALLERY_RENDOM_PLUGIN_URL . 'assets/gallery-random-view.js',
 			array( '@wordpress/interactivity' ),
 			GALLERY_RENDOM_VERSION
 		);
-	} else {
-		wp_register_script(
-			'gallery-random',
-			GALLERY_RENDOM_PLUGIN_URL . 'assets/gallery-random.js',
-			array(),
-			GALLERY_RENDOM_VERSION,
-			true
-		);
 	}
+	wp_register_script(
+		'gallery-random',
+		GALLERY_RENDOM_PLUGIN_URL . 'assets/gallery-random.js',
+		array(),
+		GALLERY_RENDOM_VERSION,
+		true
+	);
 }
-add_action( 'wp_enqueue_scripts', 'gallery_rendom_register_assets' );
+add_action( 'init', 'gallery_rendom_register_assets' );
 
 /**
  * Enqueue the best available frontend behavior script.
  */
 function gallery_rendom_enqueue_frontend_behavior() {
-	// Shortcode rendering normally happens before wp_footer, so this still prints on pages that use the shortcode.
-	if ( function_exists( 'wp_enqueue_script_module' ) ) {
+	// Block themes print the import map in wp_head. Use one handler for all instances.
+	static $use_module = null;
+	if ( null === $use_module ) {
+		$use_module = gallery_rendom_supports_caption_module();
+		if ( $use_module && did_action( 'wp_head' ) && wp_is_block_theme() ) {
+			$use_module = false;
+		}
+	}
+
+	if ( $use_module ) {
 		wp_enqueue_script_module( 'gallery-random/view' );
 	} else {
 		wp_enqueue_script( 'gallery-random' );
@@ -707,6 +728,7 @@ function gallery_rendom_get_random_item_id() {
 			array(
 				'post_type'              => 'gallery_rendom_item',
 				'post_status'            => 'publish',
+				'has_password'           => false,
 				'posts_per_page'         => -1,
 				'fields'                 => 'ids',
 				'orderby'                => 'menu_order',
@@ -797,6 +819,17 @@ function gallery_rendom_remember_rendered_item( $item_id ) {
  * @return string
  */
 function gallery_rendom_render_shortcode( $atts ) {
+	return gallery_rendom_render_hero( $atts, false );
+}
+
+/**
+ * Render a validated gallery item without changing the calling loop.
+ *
+ * @param array $atts     Shortcode attributes.
+ * @param bool  $is_block Whether to apply the current block's wrapper attributes.
+ * @return string
+ */
+function gallery_rendom_render_hero( $atts, $is_block ) {
 	$atts = shortcode_atts(
 		array(
 			'heading_level' => 2,
@@ -806,11 +839,39 @@ function gallery_rendom_render_shortcode( $atts ) {
 		'gallery_rendom'
 	);
 
-	$heading_level    = min( 6, max( 1, absint( $atts['heading_level'] ) ) );
-	$heading_tag      = 'h' . $heading_level;
-	$selected_item_id = gallery_rendom_get_random_item_id();
+	$heading_level = min( 6, max( 1, absint( $atts['heading_level'] ) ) );
+	$heading_tag   = 'h' . $heading_level;
 
-	if ( ! $selected_item_id ) {
+	// A pre-upgrade transient may include protected items. Refresh at most once.
+	for ( $attempt = 0; $attempt < 2; ++$attempt ) {
+		$selected_item_id = gallery_rendom_get_random_item_id();
+		if ( ! $selected_item_id ) {
+			return '';
+		}
+
+		$query = new WP_Query(
+			array(
+				'post_type'           => 'gallery_rendom_item',
+				'post_status'         => 'publish',
+				'has_password'        => false,
+				'posts_per_page'      => 1,
+				'p'                   => $selected_item_id,
+				'ignore_sticky_posts' => true,
+				'no_found_rows'       => true,
+			)
+		);
+
+		$item = $query->post;
+		if ( 1 === $query->post_count && $item && $selected_item_id === $item->ID
+			&& 'gallery_rendom_item' === $item->post_type && 'publish' === $item->post_status
+			&& '' === $item->post_password ) {
+			break;
+		}
+		gallery_rendom_clear_item_ids_cache();
+		$query = null;
+	}
+
+	if ( ! $query ) {
 		return '';
 	}
 
@@ -819,137 +880,126 @@ function gallery_rendom_render_shortcode( $atts ) {
 		define( 'DONOTCACHEPAGE', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- Shared page-cache opt-out requires this exact constant.
 	}
 
-	$query = new WP_Query(
-		array(
-			'post_type'           => 'gallery_rendom_item',
-			'post_status'         => 'publish',
-			'posts_per_page'      => 1,
-			'p'                   => $selected_item_id,
-			'ignore_sticky_posts' => true,
-			'no_found_rows'       => true,
-		)
-	);
-
-	if ( ! $query->have_posts() ) {
-		return '';
-	}
-
 	gallery_rendom_remember_rendered_item( $selected_item_id );
 	wp_enqueue_style( 'gallery-random' );
+	if ( class_exists( 'PPTU_Frontend' ) ) {
+		wp_enqueue_script( 'gallery-random-focus', GALLERY_RENDOM_PLUGIN_URL . 'assets/gallery-random-focus.js', array(), GALLERY_RENDOM_VERSION, true );
+	}
 
+	$post_id            = $item->ID;
+	$content            = gallery_rendom_get_item_content( $post_id );
+	$title              = $content['title'];
+	$image_id           = get_post_thumbnail_id( $post_id );
+	$caption            = $image_id ? trim( (string) wp_get_attachment_caption( $image_id ) ) : '';
+	$image_position     = $content['image_position'];
+	$content_background = gallery_rendom_get_content_background();
+	$text_colors        = gallery_rendom_get_text_colors();
+	$button_colors      = gallery_rendom_get_button_colors();
+	$style              = sprintf(
+		'--gallery-rendom-content-background:%1$s;--gallery-rendom-title-color:%2$s;--gallery-rendom-description-color:%3$s;--gallery-rendom-button-background:%4$s;--gallery-rendom-button-text:%5$s;--gallery-rendom-button-hover-background:%6$s;--gallery-rendom-button-hover-text:%7$s;',
+		esc_attr( $content_background ),
+		esc_attr( $text_colors['title'] ),
+		esc_attr( $text_colors['description'] ),
+		esc_attr( $button_colors['background'] ),
+		esc_attr( $button_colors['text'] ),
+		esc_attr( $button_colors['hover_background'] ),
+		esc_attr( $button_colors['hover_text'] )
+	);
+	$primary_label      = $content['primary_label'];
+	$primary_url        = $content['primary_url'];
+	$secondary_label    = $content['secondary_label'];
+	$secondary_url      = $content['secondary_url'];
+	$instance_id        = wp_unique_id( 'gallery-rendom-' );
+	$title_id           = $instance_id . '-title';
+	$description_id     = $instance_id . '-description';
+	$caption_id         = $instance_id . '-caption';
+	$description        = $content['description'];
+	$description        = trim( wp_trim_words( $description, 32, '&hellip;' ) );
+	$description_html   = $description ? wpautop( $description ) : '';
+	$describedby        = array();
+
+	if ( $description ) {
+		$describedby[] = $description_id;
+	}
+
+	if ( $caption ) {
+		gallery_rendom_enqueue_frontend_behavior();
+	}
+
+	$context = array(
+		'isCaptionOpen'   => false,
+		'showCaptionText' => __( 'Show image caption', 'gallery-random' ),
+		'hideCaptionText' => __( 'Hide image caption', 'gallery-random' ),
+	);
+
+	$classes = 'alignfull gallery-rendom gallery-rendom--hero';
 	ob_start();
 	?>
-	<div class="gallery-rendom gallery-rendom--hero" data-gallery-item="<?php echo esc_attr( $selected_item_id ); ?>">
+	<div
 		<?php
-		while ( $query->have_posts() ) :
-			$query->the_post();
-
-			$post_id            = get_the_ID();
-			$content            = gallery_rendom_get_item_content( $post_id );
-			$title              = $content['title'];
-			$image_id           = get_post_thumbnail_id( $post_id );
-			$caption            = $image_id ? trim( (string) wp_get_attachment_caption( $image_id ) ) : '';
-			$image_position     = $content['image_position'];
-			$content_background = gallery_rendom_get_content_background();
-			$text_colors        = gallery_rendom_get_text_colors();
-			$button_colors      = gallery_rendom_get_button_colors();
-			$style              = sprintf(
-				'--gallery-rendom-content-background:%1$s;--gallery-rendom-title-color:%2$s;--gallery-rendom-description-color:%3$s;--gallery-rendom-button-background:%4$s;--gallery-rendom-button-text:%5$s;--gallery-rendom-button-hover-background:%6$s;--gallery-rendom-button-hover-text:%7$s;',
-				esc_attr( $content_background ),
-				esc_attr( $text_colors['title'] ),
-				esc_attr( $text_colors['description'] ),
-				esc_attr( $button_colors['background'] ),
-				esc_attr( $button_colors['text'] ),
-				esc_attr( $button_colors['hover_background'] ),
-				esc_attr( $button_colors['hover_text'] )
-			);
-			$primary_label      = $content['primary_label'];
-			$primary_url        = $content['primary_url'];
-			$secondary_label    = $content['secondary_label'];
-			$secondary_url      = $content['secondary_url'];
-			$instance_id        = wp_unique_id( 'gallery-rendom-' );
-			$title_id           = $instance_id . '-title';
-			$description_id     = $instance_id . '-description';
-			$caption_id         = $instance_id . '-caption';
-			$description        = $content['description'];
-			$description        = trim( wp_trim_words( $description, 32, '&hellip;' ) );
-			$description_html   = $description ? wpautop( $description ) : '';
-			$describedby        = array();
-
-			if ( $description ) {
-				$describedby[] = $description_id;
-			}
-
-			if ( $caption ) {
-				gallery_rendom_enqueue_frontend_behavior();
-			}
-
-			$context = array(
-				'isCaptionOpen'   => false,
-				'showCaptionText' => __( 'Show image caption', 'gallery-random' ),
-				'hideCaptionText' => __( 'Hide image caption', 'gallery-random' ),
-			);
+		if ( $is_block ) {
+			echo get_block_wrapper_attributes( array( 'class' => $classes ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Core escapes each wrapper attribute.
+		} else {
+			echo 'class="' . esc_attr( $classes ) . '"';
+		}
+		?>
+		data-gallery-item="<?php echo esc_attr( $selected_item_id ); ?>">
+		<article class="gallery-rendom__item" style="<?php echo esc_attr( $style ); ?>"
+		<?php
+		if ( $caption ) :
 			?>
-			<article class="gallery-rendom__item" style="<?php echo esc_attr( $style ); ?>"
-			<?php
-			if ( $caption ) :
+			data-wp-interactive="galleryRandom" data-wp-context="<?php echo esc_attr( wp_json_encode( $context ) ); ?>" data-wp-on-document--keydown="actions.closeCaptionOnEscape"<?php endif; ?><?php echo '' !== $title ? ' aria-labelledby="' . esc_attr( $title_id ) . '"' : ''; ?><?php echo $describedby ? ' aria-describedby="' . esc_attr( implode( ' ', $describedby ) ) . '"' : ''; ?>>
+			<div class="gallery-rendom__media">
+				<?php
+				if ( $image_id && has_post_thumbnail( $post_id ) ) {
+					$image_alt = get_post_meta( $image_id, '_wp_attachment_image_alt', true );
+
+					echo wp_get_attachment_image(
+						$image_id,
+						'full',
+						false,
+						array(
+							'alt'   => $image_alt,
+							'class' => 'gallery-rendom__image',
+							'style' => '--gallery-rendom-object-position:' . esc_attr( $image_position ) . ';',
+						)
+					);
+				}
 				?>
-				data-wp-interactive="galleryRandom" data-wp-context="<?php echo esc_attr( wp_json_encode( $context ) ); ?>" data-wp-on-document--keydown="actions.closeCaptionOnEscape"<?php endif; ?><?php echo '' !== $title ? ' aria-labelledby="' . esc_attr( $title_id ) . '"' : ''; ?><?php echo $describedby ? ' aria-describedby="' . esc_attr( implode( ' ', $describedby ) ) . '"' : ''; ?>>
-				<div class="gallery-rendom__media">
-					<?php
-					if ( has_post_thumbnail() ) {
-						$image_id  = get_post_thumbnail_id();
-						$image_alt = get_post_meta( $image_id, '_wp_attachment_image_alt', true );
-
-						echo wp_get_attachment_image(
-							$image_id,
-							'full',
-							false,
-							array(
-								'alt'   => $image_alt ? $image_alt : $title,
-								'class' => 'gallery-rendom__image',
-								'style' => '--gallery-rendom-object-position:' . esc_attr( $image_position ) . ';',
-							)
-						);
-					}
-					?>
-					<?php if ( $caption ) : ?>
-						<button class="gallery-rendom__info" type="button" aria-expanded="false" aria-controls="<?php echo esc_attr( $caption_id ); ?>" data-wp-on--click="actions.toggleCaption" data-wp-bind--aria-expanded="context.isCaptionOpen">
-							<span aria-hidden="true">i</span>
-							<span class="screen-reader-text" data-wp-text="state.captionButtonLabel"><?php esc_html_e( 'Show image caption', 'gallery-random' ); ?></span>
-						</button>
-					<?php endif; ?>
-				</div>
-
-				<div class="gallery-rendom__body">
-					<?php if ( '' !== $title ) : ?>
-						<<?php echo esc_html( $heading_tag ); ?> class="gallery-rendom__title" id="<?php echo esc_attr( $title_id ); ?>"><?php echo esc_html( $title ); ?></<?php echo esc_html( $heading_tag ); ?>>
-					<?php endif; ?>
-					<?php if ( $description ) : ?>
-						<div class="gallery-rendom__description" id="<?php echo esc_attr( $description_id ); ?>"><?php echo wp_kses_post( $description_html ); ?></div>
-					<?php endif; ?>
-
-					<?php if ( ( $primary_label && $primary_url ) || ( $secondary_label && $secondary_url ) ) : ?>
-						<div class="gallery-rendom__actions">
-							<?php if ( $primary_label && $primary_url ) : ?>
-								<a class="gallery-rendom__button gallery-rendom__button--primary" href="<?php echo esc_url( $primary_url ); ?>"><?php echo esc_html( $primary_label ); ?></a>
-							<?php endif; ?>
-							<?php if ( $secondary_label && $secondary_url ) : ?>
-								<a class="gallery-rendom__button gallery-rendom__button--secondary" href="<?php echo esc_url( $secondary_url ); ?>"><?php echo esc_html( $secondary_label ); ?></a>
-							<?php endif; ?>
-						</div>
-					<?php endif; ?>
-
-				</div>
 				<?php if ( $caption ) : ?>
-					<p class="gallery-rendom__caption" id="<?php echo esc_attr( $caption_id ); ?>" role="note" aria-live="polite" data-wp-bind--hidden="!context.isCaptionOpen" hidden><?php echo esc_html( $caption ); ?></p>
+					<button class="gallery-rendom__info" type="button" aria-expanded="false" aria-controls="<?php echo esc_attr( $caption_id ); ?>" data-wp-on--click="actions.toggleCaption" data-wp-bind--aria-expanded="context.isCaptionOpen">
+						<span aria-hidden="true">i</span>
+						<span class="screen-reader-text" data-wp-text="state.captionButtonLabel"><?php esc_html_e( 'Show image caption', 'gallery-random' ); ?></span>
+					</button>
 				<?php endif; ?>
-			</article>
-		<?php endwhile; ?>
+			</div>
+
+			<?php if ( $caption ) : ?>
+				<p class="gallery-rendom__caption" id="<?php echo esc_attr( $caption_id ); ?>" role="note" aria-live="polite" data-wp-bind--hidden="!context.isCaptionOpen" hidden><?php echo esc_html( $caption ); ?></p>
+			<?php endif; ?>
+			<div class="gallery-rendom__body">
+				<?php if ( '' !== $title ) : ?>
+					<<?php echo esc_html( $heading_tag ); ?> class="gallery-rendom__title" id="<?php echo esc_attr( $title_id ); ?>"><?php echo esc_html( $title ); ?></<?php echo esc_html( $heading_tag ); ?>>
+				<?php endif; ?>
+				<?php if ( $description ) : ?>
+					<div class="gallery-rendom__description" id="<?php echo esc_attr( $description_id ); ?>"><?php echo wp_kses_post( $description_html ); ?></div>
+				<?php endif; ?>
+
+				<?php if ( ( $primary_label && $primary_url ) || ( $secondary_label && $secondary_url ) ) : ?>
+					<div class="gallery-rendom__actions">
+						<?php if ( $primary_label && $primary_url ) : ?>
+							<a class="gallery-rendom__button gallery-rendom__button--primary" href="<?php echo esc_url( $primary_url ); ?>"><?php echo esc_html( $primary_label ); ?></a>
+						<?php endif; ?>
+						<?php if ( $secondary_label && $secondary_url ) : ?>
+							<a class="gallery-rendom__button gallery-rendom__button--secondary" href="<?php echo esc_url( $secondary_url ); ?>"><?php echo esc_html( $secondary_label ); ?></a>
+						<?php endif; ?>
+					</div>
+				<?php endif; ?>
+
+			</div>
+		</article>
 	</div>
 	<?php
-	wp_reset_postdata();
-
 	return ob_get_clean();
 }
 
@@ -960,10 +1010,11 @@ function gallery_rendom_render_shortcode( $atts ) {
  * @return string
  */
 function gallery_rendom_render_block( $attributes ) {
-	return gallery_rendom_render_shortcode(
+	return gallery_rendom_render_hero(
 		array(
 			'heading_level' => isset( $attributes['headingLevel'] ) ? absint( $attributes['headingLevel'] ) : 2,
-		)
+		),
+		true
 	);
 }
 
