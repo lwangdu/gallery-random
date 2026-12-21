@@ -23,6 +23,15 @@ function add_action( ...$args ) {
 }
 
 /**
+ * Register filters alongside the standalone action fixtures.
+ *
+ * @param mixed ...$args WordPress arguments.
+ */
+function add_filter( ...$args ) {
+	add_action( ...$args );
+}
+
+/**
  * Accept shortcode registration without a registry.
  *
  * @param mixed ...$args WordPress arguments.
@@ -479,6 +488,41 @@ function check( $condition, $message ) {
 		throw new RuntimeException( esc_html( $message ) );
 	}
 	echo 'PASS: ' . esc_html( $message ) . PHP_EOL;
+}
+
+$gallery_release_asset = array(
+	'name'                 => 'gallery-random-1.2.3-production.zip',
+	'state'                => 'uploaded',
+	'browser_download_url' => 'https://github.com/lwangdu/gallery-random/releases/download/v1.2.3/gallery-random-1.2.3-production.zip',
+	'digest'               => 'sha256:' . str_repeat( 'a', 64 ),
+);
+$gallery_release       = array(
+	'tag_name'   => 'v1.2.3',
+	'draft'      => false,
+	'prerelease' => false,
+	'assets'     => array( $gallery_release_asset ),
+);
+$gallery_offer         = gallery_rendom_release_data( $gallery_release );
+check( '1.2.3' === $gallery_offer['version'] && $gallery_release_asset['browser_download_url'] === $gallery_offer['package'] && str_repeat( 'a', 64 ) === $gallery_offer['gallery_rendom_sha256'], 'A stable GitHub release supplies the exact production ZIP and digest' );
+check( false === gallery_rendom_release_data( null ), 'Reject invalid release JSON' );
+foreach ( array(
+	array( 'draft' => true ),
+	array( 'prerelease' => true ),
+	array( 'tag_name' => 'v1.2.3-rc1' ),
+	array( 'tag_name' => 'v1.2.4' ),
+	array( 'assets' => array() ),
+) as $gallery_override ) {
+	check( false === gallery_rendom_release_data( array_merge( $gallery_release, $gallery_override ) ), 'Skip drafts, prereleases and missing or mismatched assets' );
+}
+foreach ( array(
+	'name'                 => 'source.zip',
+	'state'                => 'starter',
+	'browser_download_url' => 'https://example.org/gallery-random-1.2.3-production.zip',
+	'digest'               => 'sha256:invalid',
+) as $gallery_key => $gallery_value ) {
+	$gallery_invalid                              = $gallery_release;
+	$gallery_invalid['assets'][0][ $gallery_key ] = $gallery_value;
+	check( false === gallery_rendom_release_data( $gallery_invalid ), 'Reject invalid release asset ' . $gallery_key );
 }
 
 $modern                          = in_array( '--modules', $argv, true );

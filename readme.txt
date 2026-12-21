@@ -3,7 +3,7 @@ Contributors: Lobsang Wangdu
 Tags: gallery, random gallery, images
 Requires at least: 6.0
 Tested up to: 7.2
-Stable tag: 1.0.27
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -41,6 +41,14 @@ The same page controls the text area background, title color, description color,
 == Captions ==
 Captions use the featured image's standard WordPress Media Library Caption field and remain hidden until the info button is activated. No caption means no info button. There is no shared caption default or custom caption meta box. Old custom captions remain stored but are no longer displayed: copy any you want to keep into the appropriate image's Media Library Caption field. Shared images use the same caption wherever selected.
 
+== GitHub updates ==
+For sites running 1.0.27 or earlier, upload gallery-random-1.1.0-production.zip once under Plugins > Add New Plugin > Upload Plugin and choose Replace current with uploaded. Keep Gallery Random active. When a newer stable release is available, use Update now under Plugins > Installed Plugins or select Gallery Random under Dashboard > Updates. WordPress controls automatic updates.
+
+== External services ==
+During WordPress plugin update checks the server requests the latest public release from https://api.github.com/repos/lwangdu/gallery-random/releases/latest. GitHub receives the server IP and HTTP request headers. The metadata request contains no gallery content or settings. When updating, WordPress downloads the production ZIP from GitHub and its release asset hosts. The plugin checks its SHA-256 checksum before installation. No GitHub account or token is required.
+GitHub terms: https://docs.github.com/en/site-policy/github-terms/github-terms-of-service
+GitHub privacy: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement
+
 == Privacy ==
 The gallery displays without cookies. With Privacy Policy & Terms of Use enabled and Functional consent granted, it remembers the last displayed gallery item ID for one day to avoid immediate repeats. Add gallery_rendom_last_item as Functional in the cookie inventory for automatic removal on withdrawal.
 
@@ -53,6 +61,9 @@ The shortcode defines DONOTCACHEPAGE during render and stores the published Gall
 Deleting the plugin removes its color settings, content defaults, and transient cache. Gallery Random Item posts and Media Library captions are left in place because they are editorial content.
 
 == Changelog ==
+= 1.1.0 =
+* Add WordPress dashboard updates from stable GitHub releases and verify production ZIP checksums before installation.
+
 = 1.0.27 =
 * Keep the hero full width in constrained WordPress block layouts.
 * Show more of the top and bottom of landscape photos on wide desktop screens by scaling the hero height with the image width.

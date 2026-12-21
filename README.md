@@ -1,4 +1,4 @@
-# Gallery Random 1.0.27
+# Gallery Random 1.1.0
 
 The gallery preserves Media Library alt text, including empty decorative alternatives. The caption follows the image control in reading order. When the optional Privacy Policy & Terms of Use plugin is active, the gallery focus script keeps keyboard controls clear of its fixed banner. While a gallery control has visible focus, the banner can scroll within half the viewport height. Test both Tab directions with the banner open.
 
@@ -11,6 +11,12 @@ Only published items with an empty post password are eligible. Both the ID query
 Displays a random hero from published `gallery_rendom_item` posts. Use the Gallery Random block or `[gallery_random]`. Legacy block and shortcode names remain supported.
 
 Set shared text, buttons, focal position, and colors under **Settings > Gallery Random**. Blank item fields inherit the matching defaults. Captions come from the featured image's Media Library caption.
+
+## GitHub updates
+
+Install the 1.1.0 production ZIP once on sites running 1.0.27 or earlier. Leave the plugin active. WordPress schedules and caches the checks in its network update transient. No token, extra cron job or custom auto-update policy is required.
+
+For each release, match the plugin header, version constant and readmes. Mark a stable release on `lwangdu/gallery-random` as latest, tag it `vX.Y.Z`, and attach `gallery-random-X.Y.Z-production.zip` with the top-level directory `gallery-random/`. Include `github-updates.php`. The updater ignores drafts, prereleases, source archives and missing or mismatched assets. It checks the ZIP against the SHA-256 digest provided by GitHub. This detects corrupt downloads but does not independently authenticate the release author.
 
 ## Development
 
@@ -38,4 +44,4 @@ Both block names use WordPress wrapper attributes. The shortcode preserves the s
 
 Caption behavior and Interactivity API directives are only enabled for instances with a caption; both script-module and legacy script paths are covered by the tests. The shared WordPress runtime may still load if another block needs it. Random selection reuses the normalized cached IDs and allows sparse array keys after excluding the previous item, avoiding unnecessary normalization and reindexing copies. WordPress's existing responsive image output is preserved for tall hero crops.
 
-Settings use prefixed WordPress options; the published item list uses the `gallery_rendom_item_ids` transient. Color-reset notices use short-lived per-user transients. With Privacy Policy & Terms of Use enabled, the Functional script writes gallery_rendom_last_item for one day. Register that exact cookie as Functional for withdrawal cleanup. PHP ignores the previous ID without current Functional consent or when respected Sec-GPC is active. Without the integration the gallery remains random and creates no cookie. No external service is used. Uninstall removes settings and the item-ID transient while retaining editorial posts and Media Library captions.
+Settings use prefixed WordPress options; the published item list uses the `gallery_rendom_item_ids` transient. Color-reset notices use short-lived per-user transients. With Privacy Policy & Terms of Use enabled, the Functional script writes gallery_rendom_last_item for one day. Register that exact cookie as Functional for withdrawal cleanup. PHP ignores the previous ID without current Functional consent or when respected Sec-GPC is active. Without the integration the gallery remains random and creates no cookie. Update checks use the public GitHub API. Uninstall removes settings and the item-ID transient while retaining editorial posts and Media Library captions.

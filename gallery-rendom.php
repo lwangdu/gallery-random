@@ -2,7 +2,8 @@
 /**
  * Plugin Name: Gallery Random
  * Description: Displays one randomized hero gallery image with title, description, buttons, and click-to-view captions.
- * Version: 1.0.27
+ * Version: 1.1.0
+ * Update URI: https://github.com/lwangdu/gallery-random
  * Author: Lobsang Wangdu
  * License: GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -16,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'GALLERY_RENDOM_VERSION', '1.0.27' );
+define( 'GALLERY_RENDOM_VERSION', '1.1.0' );
 define( 'GALLERY_RENDOM_LAST_COOKIE', 'gallery_rendom_last_item' );
 define( 'GALLERY_RENDOM_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'GALLERY_RENDOM_DEFAULT_CONTENT_BACKGROUND', '#f6f4ef' );
@@ -27,6 +28,9 @@ define( 'GALLERY_RENDOM_DEFAULT_BUTTON_TEXT', '#ffffff' );
 define( 'GALLERY_RENDOM_DEFAULT_BUTTON_HOVER_BACKGROUND', '#003764' );
 define( 'GALLERY_RENDOM_DEFAULT_BUTTON_HOVER_TEXT', '#ffffff' );
 define( 'GALLERY_RENDOM_ITEM_IDS_TRANSIENT', 'gallery_rendom_item_ids' );
+
+define( 'GALLERY_RENDOM_PLUGIN_FILE', __FILE__ );
+require_once __DIR__ . '/github-updates.php';
 
 /**
  * Register gallery item post type.
